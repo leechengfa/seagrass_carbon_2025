@@ -378,7 +378,7 @@ csv.carbon <- rbind(csv.carbon.AV, csv.carbon.BB, csv.carbon.CB)
 csv.carbon <- csv.carbon %>% 
   filter(!is.na(DryMassTotal)) %>%
   mutate(# sample dry weight correction (simple version; not separated by site)
-         DryMassIC = DryMassIC*averaged.moisture,
+         DryMassIC = DryMassIC*averaged.moisture, # DryMassTC = DryMassTC*averaged.moisture, 
          # carbon content
          TC_gG = CarbonTC/DryMassTC, TIC_gG = CarbonIC/DryMassIC, TOC_gG = TC_gG - TIC_gG, 
          # core is 15 cm in diameter; conversion to per unit area (m2)
@@ -412,12 +412,17 @@ Figure \@ref(fig:DWBoxplot) shows that seagrasses generally have more abovegroun
 #| fig.align: 'center'
 #| fig.cap: Boxplot showing the aboveground and belowground dry weight biomass (g per unit area) of the cores across different conditions. Stations with zero biomass were excluded from the analysis to avoid skewing the boxplots towards zero. 
 
-ggplot(csv.carbon %>% filter(DryMassTotalPerM2 > 0) %>% filter(!Label %in% c('Cadiz_2025_R_09','Cadiz_2025_R_07','NR_36_B','NG_19_B','NG_26_B','NR_49_B','NG_20_B','NG_20_A','NG_26_A','NG_19_A')), aes(x = Group, y = DryMassTotalPerM2, fill = PartType)) +
-  geom_boxplot() +
-  geom_point(aes(colour = PartType), position = position_jitterdodge(jitter.width = 0.4), show.legend = FALSE) +
-  scale_fill_manual('Biomass', values = c('Leaves' = 'darkgreen', 'Roots' = 'brown4')) +
-  scale_colour_manual('Biomass', values = c('Leaves' = 'green3', 'Roots' = 'brown2')) +
-  xlab(.site) + ylab(.dwPerArea)
+csv.carbon %>% 
+  filter(DryMassTotalPerM2 > 0) %>% 
+  filter(!Label %in% c('Cadiz_2025_R_09','Cadiz_2025_R_07','NR_36_B','NG_19_B','NG_26_B','NR_49_B','NG_20_B','NG_20_A','NG_26_A','NG_19_A')) %>%
+  # filter(Site == "Ria de Aveiro") %>%
+  ggplot(aes(x = Group, y = DryMassTotalPerM2, fill = PartType)) +
+    geom_boxplot() +
+    geom_point(aes(colour = PartType), position = position_jitterdodge(jitter.width = 0.4), show.legend = FALSE) +
+    scale_fill_manual('Biomass', values = c('Leaves' = 'darkgreen', 'Roots' = 'brown4')) +
+    scale_colour_manual('Biomass', values = c('Leaves' = 'green3', 'Roots' = 'brown2')) +
+    xlab(.site) + ylab(.dwPerArea) # +
+    # theme(axis.text = element_text(size = 11), axis.title = element_text(size = 13), legend.text = element_text(size = 11))
 ```
 
 ```{r AgbBgbRatioBoxplot}
@@ -500,12 +505,17 @@ Similarly, for Cadiz Bay, the F-test shows an equal variance in carbon content b
 #| fig.align: 'center'
 #| fig.cap: Boxplot showing the percent carbon content (C g per dry weight g) in the seagrass above- and belowground biomass in the cores across different conditions. All zero data were removed from the analysis to avoid skewing the boxplot towards zero.
 
-ggplot(csv.carbon %>% filter(!ID %in% c('NG 18','RG 3')) %>% filter(!Label %in% c('Cadiz_2025_L_05','Cadiz_2025_R_05','Cadiz_2025_L_15','Cadiz_2025_R_15')), aes(x = Group, y = TOC_gG*100, fill = PartType)) +
-  geom_boxplot() +
-  geom_point(aes(colour = PartType), position = position_jitterdodge(jitter.width = 0.4), show.legend = FALSE) +
-  scale_fill_manual('Biomass', values = c('Leaves' = 'darkgreen', 'Roots' = 'brown4')) +
-  scale_colour_manual('Biomass', values = c('Leaves' = 'green3', 'Roots' = 'brown2')) +
-  xlab(.site) + ylab(.CconcPerDW)
+csv.carbon %>% 
+  filter(!ID %in% c('NG 18','RG 3')) %>% 
+  filter(!Label %in% c('Cadiz_2025_L_05','Cadiz_2025_R_05','Cadiz_2025_L_15','Cadiz_2025_R_15')) %>%
+  filter(Site == "Ria de Aveiro") %>%
+  ggplot(aes(x = Group, y = TOC_gG*100, fill = PartType)) +
+    geom_boxplot() +
+    geom_point(aes(colour = PartType), position = position_jitterdodge(jitter.width = 0.4), show.legend = FALSE) +
+    scale_fill_manual('Biomass', values = c('Leaves' = 'darkgreen', 'Roots' = 'brown4')) +
+    scale_colour_manual('Biomass', values = c('Leaves' = 'green3', 'Roots' = 'brown2')) +
+    xlab(.site) + ylab(.CconcPerDW) +
+    theme(axis.text = element_text(size = 17), axis.title = element_text(size = 21), legend.text = element_text(size = 17), legend.title = element_text(size = 18))
 ```
 
 <!-- # ```{r carboncontentAgbBgbRatioScatterplot} -->
